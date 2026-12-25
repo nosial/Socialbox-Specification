@@ -79,3 +79,28 @@ our online lives around organizations that can decide whether we're allowed to p
 That doesn't mean everything about modern services is bad. They've made communication easier, introduced technologies
 we couldn't have imagined before, and connected people across the world. But convenience has come at a cost, and I
 think we've become too comfortable accepting that cost.
+
+
+
+## What are we trying to solve?
+
+I don't think the solution is to get rid of social media, messaging services, or the companies that provide them.
+These services have a place, and there is nothing inherently wrong with providing a product that people enjoy using.
+
+The problem is that communication shouldn't depend on everyone using the same service.
+
+Email is a good example of what I believe the internet got right. You can have an email address with one provider and
+communicate with someone using an entirely different provider. Neither company needs to own the other person's account,
+and neither needs permission from the other to communicate.
+
+You aren't required to use Gmail just because someone else does. You can choose your provider, host your own mail server,
+or use another service entirely. As long as both sides follow the same standards, they can communicate.
+
+This is the kind of fundamental freedom I believe social communication should have.
+
+Imagine if social media worked the same way. You could have your own identity, choose where it's hosted, and
+communicate with people regardless of which service or server they use. You wouldn't need to create another account on
+a different platform just to interact with someone.
+
+Your identity wouldn't belong to a particular application, and your ability to communicate wouldn't depend on a single
+company's continued existence.
