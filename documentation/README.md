@@ -1,0 +1,81 @@
+# Specification Documentation
+
+Under this folder, is where documentation related to the Socialbox Specification will be stored at. This acts more as a
+friendly explanation of the specification. Anything explained here is not part of the specification itself, but rather a
+manifesto of what the specification is trying to achieve and how it works. (Basically the author's personal notes on the specification.)
+
+
+## The Birth of the Internet
+
+Since the birth of the internet, the internet was designed to be a decentralized network of computers that can
+communicate with one another, allowing people to share information and communicate with one another. Computers could
+also share their resources with one another, allowing people to share their files and data with one another.
+
+In October 1992, the U.S. Congress passed the [Scientific and Advanced-Technology Act](https://www.congress.gov/bill/102nd-congress/senate-bill/1146)
+that allowed the National Science Foundation (NSF) to lift restrictions on commercial use of the internet, allowing
+companies to use the internet for commercial purposes. This led to the rise of the World Wide Web, this created the good
+the bad and the ugly of the internet.
+
+
+### The good
+
+Innovation, that's a human trait. The internet opened up a new world of possibilities for people to create new things and
+share them with the world. This led to the rise of technologies that people still use today, such as email, instant messaging,
+and social media. People created and shared their ideas with the world, allowing people to learn from one another and
+build upon each other's ideas. Open source software was created out of not only a necessity but to also allow the
+internet to advance, eventually we built our whole lives around the internet, and we still do today.
+
+It's not necessarily a bad thing, but the internet has become a tool for people to communicate with one another just as
+any other tool or service humankind has created or used in the past.
+
+
+### The bad
+
+The birth of the internet was only the beginning, initially reserved for academic and research purposes. The bill
+passed by the U.S. Congress didn't leave any choice but for the internet to be used for commercial purposes. While
+this choice isn't necessarily the death of the internet, it was rather the beginning of the wild west people 
+remembered from the early days of the internet.
+
+The problem was, the more popular a service became, not only did more people use it but there was more opportunity for
+businesses to profit from it. This isn't necessarily a bad thing. Businesses need to make money to operate, and providing
+a service comes with costs. The problem started when the service itself became more important than the people using it.
+
+Over time, companies began building entire ecosystems around their services. Instead of simply providing a way for people
+to communicate, they wanted to control the platform, the users, the data, and ultimately the experience. The more people
+used a service, the harder it became to leave it. Your friends were there, your conversations were there, your content
+was there, and moving somewhere else meant leaving all of that behind.
+
+What was originally a network of independently connected computers slowly became a collection of centralized platforms.
+People no longer communicated through open systems as much as they communicated through services owned and operated by
+individual companies.
+
+
+### The ugly
+
+Centralization introduced a number of problems that we still deal with today.
+
+Privacy became a business model. Personal information, conversations, interests, and online behaviour became valuable
+resources. Companies started collecting as much information as they could, often with little transparency about how that
+information would be used.
+
+Control became another problem. When a company owns the platform, it also decides who gets to use it, what can be
+published, what gets removed, and how people are allowed to interact with one another. These decisions aren't
+necessarily wrong, and moderation is important, but putting that much control in the hands of a single organization
+creates an obvious problem.
+
+What happens when that organization changes its policies? What happens when a service shuts down, gets acquired, or
+decides that your account is no longer welcome? What happens when an entire community loses access to the platform it
+has spent years building?
+
+You're left with very little control over something you helped create.
+
+The same centralization also creates attractive targets for attacks. A vulnerability or outage affecting one major
+service can impact millions of people. A compromised database can expose enormous amounts of personal information.
+An organization that controls millions of accounts becomes a very valuable target.
+
+The internet was supposed to make communication independent of any particular organization. Instead, we built much of
+our online lives around organizations that can decide whether we're allowed to participate.
+
+That doesn't mean everything about modern services is bad. They've made communication easier, introduced technologies
+we couldn't have imagined before, and connected people across the world. But convenience has come at a cost, and I
+think we've become too comfortable accepting that cost.
