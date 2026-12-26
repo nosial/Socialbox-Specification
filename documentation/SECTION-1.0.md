@@ -120,19 +120,26 @@ Ultimately, the specification defines what an implementation must do, not how it
 
 ## Security and Trust
 
-One of the most important design goals of Socialbox is that users should not have to blindly trust the server hosting their account.
+One of the most important design goals of Socialbox is that users should not have to blindly trust the server hosting
+their account.
 
-Ordinarily, a service provider has considerable control over its users. It can access stored information, modify records, impersonate accounts through its infrastructure or decide what information other users are allowed to see.
+Ordinarily, a service provider has considerable control over its users. It can access stored information, modify records,
+impersonate accounts through its infrastructure or decide what information other users are allowed to see.
 
 Socialbox takes a different approach.
 
-An ordinary user's account is controlled by cryptographic keys that remain under the user's control. Important actions and published content carry verifiable signatures, while private information is encrypted end-to-end and can only be accessed by the account's authorized sessions.
+An ordinary user's account is controlled by cryptographic keys that remain under the user's control. Important actions
+and published content carry verifiable signatures, while private information is encrypted end-to-end and can only be
+accessed by the account's authorized sessions.
 
-Servers are responsible for hosting, storing and delivering information, but they are not the authority on what a user has said, signed or authorized. Those things can be independently verified.
+Servers are responsible for hosting, storing and delivering information, but they are not the authority on what a user
+has said, signed or authorized. Those things can be independently verified.
 
 This applies to the user's own server as well as servers operated by other people.
 
-That does not mean servers are unimportant or that they cannot cause problems. A server can refuse service, become unavailable, enforce its own administrative policies or expose the metadata it needs to operate. Decentralization does not eliminate these responsibilities or guarantee that every server behaves honestly.
+That does not mean servers are unimportant or that they cannot cause problems. A server can refuse service, become
+unavailable, enforce its own administrative policies or expose the metadata it needs to operate. Decentralization does
+not eliminate these responsibilities or guarantee that every server behaves honestly.
 
 The objective is to make sure that a server's authority is limited to what the protocol actually requires it to do.
 
@@ -140,24 +147,13 @@ The objective is to make sure that a server's authority is limited to what the p
 
 Socialbox deliberately separates the protocol from the applications built around it.
 
-It does not dictate how a client should look, how users should navigate an application, how information should be displayed or how a server should organize its internal database.
+It does not dictate how a client should look, how users should navigate an application, how information should be
+displayed or how a server should organize its internal database.
 
-A developer is free to build a traditional messaging application, a social network, a community platform, an enterprise communication system or something entirely different.
+A developer is free to build a traditional messaging application, a social network, a community platform, an enterprise
+communication system or something entirely different.
 
 The specification only defines how those applications communicate and interact with one another.
 
-This distinction is important. The goal is not to create one application that everyone has to use. It is to create a common foundation that allows different applications to exist and communicate without being dependent on one another.
-
-## About This Documentation
-
-The documentation is divided into two parts: the core specification and its function-set specifications.
-
-The core specification defines the foundation of the protocol and the rules that apply across all implementations. The function-set specifications define the additional features built on top of that foundation.
-
-Each document is intended to be read alongside the others, since many function sets depend on functionality provided by the core or another function set.
-
-This documentation is also accompanied by explanatory material intended to make the specification easier to understand. That material is not normative and does not replace the actual specification. It exists to explain the reasoning behind the design, describe how different parts fit together and provide additional context for developers.
-
-Ultimately, Socialbox is intended to be an open standard that anyone can implement, operate and build upon. No particular company, application or organization should have exclusive control over it.
-
-The protocol defines the rules. What people build with those rules is entirely up to them.
+This distinction is important. The goal is not to create one application that everyone has to use. It is to create a
+common foundation that allows different applications to exist and communicate without being dependent on one another.
