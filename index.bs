@@ -68,21 +68,22 @@ Default Ref Status: current
 </p>
 
 <p>
-    An account has a cryptographic identity. Its ownership is established through cryptographic keys and signed account
-    history, rather than solely through a server-side database entry. A server hosts the account and provides the
-    infrastructure needed to operate it, but hosting an account does not make the server the cryptographic owner of that account.
+    An account has a cryptographic identity. Its ownership is established through cryptographic keys and a signed
+    account history, not through an entry in a server's database. A server hosts the account and provides the
+    infrastructure needed to operate it, but hosting an account does not make the server the cryptographic owner of that
+    account.
 </p>
 
 <p>
-    An account can move to another server while retaining its underlying cryptographic identity. Its address may change
+    An account can move to another server while retaining its underlying cryptographic identity. Its address can change
     when it moves, but its account identity and the portable information defined by the protocol can be carried to
-    the new home. The account migration procedure is specified in the Core identity section.
+    the new home. The migration procedure is defined by this specification.
 </p>
 
 <p>
     Developers can create their own clients and servers using different programming languages, operating systems,
     databases and internal architectures. Implementations that follow the same protocol requirements can participate in
-    the same network. Servers may support different feature sets; a server does not have to implement every optional
+    the same network. Servers can support different function sets; a server does not have to implement every optional
     feature defined by Socialbox.
 </p>
 
