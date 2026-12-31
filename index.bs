@@ -1,0 +1,84 @@
+<pre class="metadata">
+Title: Socialbox Core Protocol Specification
+Shortname: socialbox-core
+Level: 1
+Status: LD
+URL: https://socialbox.example/spec/core/
+Editor: Socialbox Specification Contributors
+Date: Ongoing
+Abstract: The Socialbox Core Specification defines the shared mechanisms for decentralized communication, including
+discovery, cryptographic identity, authentication, sessions, encrypted messages, transports, RPC, federation,
+synchronization, contacts and notifications.
+Boilerplate: conformance no
+Markup Shorthands: markdown on
+Default Ref Status: current
+
+<div boilerplate="at-risk">
+  <h2 class="no-num no-toc no-ref" id="sotd">Status of This Document</h2>
+  <p>
+      This document is an editor's draft maintained by the Socialbox project. It describes Socialbox Protocol version 1.0.
+      The source is written in Bikeshed format to support structured definitions, cross-references and generated
+      publication output.
+  </p>
+  <p>
+      This is a project specification. It is not a W3C Recommendation, W3C Working Group Note, or other W3C publication,
+      and use of Bikeshed does not imply review, approval or endorsement by the W3C.
+  </p>
+</div>
+
+<h2 class="no-num" id="introduction">1.0 Introduction</h2>
+<p><em>This section is non-normative.</em></p>
+
+<p>
+    The Socialbox Specification defines a standard for decentralized communication between people, applications and
+    independently operated servers. It provides a common set of rules that allow different implementations to communicate
+    with one another, regardless of who develops or operates them.
+</p>
+
+<p>
+    Socialbox is not an application, platform or hosted service. It is a protocol. It defines how identities are
+    established, how servers discover and communicate with one another, how information is exchanged, and how that
+    information is protected.
+</p>
+
+<p>
+    The goal is to let people communicate without having to use the same application or depend on the same service
+    provider. A person using one implementation can communicate with someone using an entirely different
+    implementation, provided that both implementations conform to the applicable parts of the specification.
+</p>
+
+<h3 class="no-num" id="how-socialbox-works">How Socialbox Works</h3>
+
+<p>
+    Every account has an address in the form <code>user@domain</code>. The domain identifies the administrative domain
+    responsible for the account's current home server, while the username identifies the account within that domain. Other
+    protocol entities use their own address forms, including addresses for chats and boards.
+</p>
+
+<p>
+    Domains operate independently. There is no central authority that registers all accounts, routes every message, or
+    maintains a global directory. Servers discover one another and communicate using the mechanisms defined by this
+    specification. For example, an account at <code>example.com</code> can communicate with an account at another domain
+    without registering on that other domain's server.
+</p>
+
+<p>
+    An account has a cryptographic identity. Its ownership is established through cryptographic keys and signed account
+    history, rather than solely through a server-side database entry. A server hosts the account and provides the
+    infrastructure needed to operate it, but hosting an account does not make the server the cryptographic owner of that account.
+</p>
+
+<p>
+    An account can move to another server while retaining its underlying cryptographic identity. Its address may change
+    when it moves, but its account identity and the portable information defined by the protocol can be carried to
+    the new home. The account migration procedure is specified in the Core identity section.
+</p>
+
+<p>
+    Developers can create their own clients and servers using different programming languages, operating systems,
+    databases and internal architectures. Implementations that follow the same protocol requirements can participate in
+    the same network. Servers may support different feature sets; a server does not have to implement every optional
+    feature defined by Socialbox.
+</p>
+
+
