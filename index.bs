@@ -189,3 +189,167 @@ Default Ref Status: current
     or navigation of client applications, the internal storage of servers, or the choice of programming language,
     operating system or deployment architecture.
 </p>
+
+<h2 id="conformance">Conformance</h2>
+
+<p>
+    This section defines what can conform to this specification, how its requirements are expressed, and what an
+    implementation has to satisfy before it can claim conformance.
+</p>
+
+<h3 id="conformance-normative-content">Normative and Non-Normative Content</h3>
+
+<p>
+    All of the text in this specification is normative except sections marked as non-normative, examples, notes and
+    diagrams. Non-normative content explains the protocol and does not create requirements.
+</p>
+
+<h3 id="conformance-requirement-keywords">Requirement Keywords</h3>
+
+<p>
+    The key words "MUST", "MUST NOT", "REQUIRED", "SHALL", "SHALL NOT", "SHOULD", "SHOULD NOT", "RECOMMENDED",
+    "NOT RECOMMENDED", "MAY", and "OPTIONAL" in this specification are to be interpreted as described in BCP 14
+    [[!RFC2119]] [[!RFC8174]] when, and only when, they appear in all capitals, as shown here.
+</p>
+
+<h3 id="conformance-classes">Conformance Classes</h3>
+
+<p>This specification defines two conformance classes:</p>
+
+<dl>
+  <dt><dfn>Conforming client</dfn></dt>
+  <dd>Software that connects to servers on behalf of an account, or anonymously, and satisfies every requirement that
+      this specification places on clients for the function sets it implements.</dd>
+  <dt><dfn>Conforming server</dfn></dt>
+  <dd>Software that answers for a domain and satisfies every requirement that this specification places on servers for
+      the function sets it implements.</dd>
+</dl>
+
+<p>
+    A <dfn>conforming implementation</dfn> is a [=conforming client=], a [=conforming server=], or both. Software that
+    acts in both roles MUST satisfy the requirements of each. When a server connects to another server, the requirements
+    placed on the connecting server apply to it.
+</p>
+
+<p>
+    A requirement that names no role applies to both classes.
+</p>
+
+<h3 id="conformance-function-sets">Function Set Requirements</h3>
+
+<p>
+    Every [=conforming implementation=] MUST implement the requirements of <code>core</code> that apply to its
+    conformance class. All other function sets are OPTIONAL. An implementation that supports an optional function set
+    MUST satisfy all of the requirements of that function set that apply to its class, except those the function set
+    itself identifies as optional.
+</p>
+
+<p>
+    A server that offers a function set MUST also offer the function sets it depends on, as listed in the following
+    table.
+</p>
+
+<table class="data">
+  <caption>Function set dependencies</caption>
+  <thead>
+    <tr>
+      <th scope="col">Function set</th>
+      <th scope="col">Depends on</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th scope="row"><code>files</code>, <code>proxy</code>, <code>bots</code>, <code>reports</code>,
+          <code>management</code></th>
+      <td><code>core</code></td>
+    </tr>
+    <tr>
+      <th scope="row"><code>inbox</code>, <code>boards</code>, <code>chats</code></th>
+      <td><code>core</code> and <code>files</code></td>
+    </tr>
+    <tr>
+      <th scope="row"><code>p2p</code></th>
+      <td><code>core</code>, and at least one of <code>chats</code> and <code>boards</code></td>
+    </tr>
+  </tbody>
+</table>
+
+<p>
+    A server MUST advertise each optional function set it offers and MUST NOT advertise one it does not offer. There are
+    two exceptions: <code>core</code> is implied, and <code>management</code> is disclosed only to the administrators of
+    the server. A server MUST NOT advertise either of them.
+</p>
+
+<p>
+    A client MUST NOT call the methods of an optional function set that the server does not advertise, other than
+    <code>management</code>. The absence of an optional function set is not an error, and a client MUST NOT treat a
+    server as non-conforming because of it.
+</p>
+
+<h3 id="conformance-algorithms">Procedures</h3>
+
+<p>
+    Requirements phrased as algorithms or as a series of steps can be implemented in any manner, provided that the result
+    is equivalent. Where a procedure specifies the order in which checks are made, the outcome MUST be the same as if the
+    checks were made in that order.
+</p>
+
+<p>
+    This freedom does not extend to cryptography. An implementation MUST use the algorithm that this specification assigns
+    to each purpose and MUST NOT substitute or fall back to another.
+</p>
+
+<h3 id="conformance-extensibility">Versions and Extensibility</h3>
+
+<p>
+    The protocol has a single version, written as <code>major.minor</code>. This specification defines version 1.0.
+    Function sets do not have versions of their own.
+</p>
+
+<ul>
+  <li>Implementations of the same major version interoperate. An implementation MUST NOT refuse a peer solely because its
+      minor version is different.</li>
+  <li>Different major versions are not compatible. A client MUST refuse a server whose major version it does not
+      implement.</li>
+  <li>A later minor version can add to the protocol, but does not change the meaning of anything that an earlier minor
+      version defines.</li>
+</ul>
+
+<p>
+    An implementation MUST ignore fields it does not recognize, unless the definition of the structure that contains them
+    states otherwise. A server MUST answer a call to a method it does not recognize with an error, as defined for remote
+    procedure calls.
+</p>
+
+<p>
+    This specification does not define a mechanism for private extensions. Features that an implementation adds on its own
+    are outside the scope of conformance. They MUST NOT contradict a requirement of this specification, and an
+    implementation MUST NOT require its peers to support them.
+</p>
+
+<h3 id="conformance-deprecation">Deprecated Features</h3>
+
+<p>
+    Version 1.0 does not deprecate any feature. A later version that deprecates a feature will identify it and state how
+    clients and servers are expected to handle it.
+</p>
+
+<h3 id="conformance-claims">Conformance Claims</h3>
+
+<p>
+    A claim of conformance MUST identify the protocol version, the conformance class or classes, and every optional
+    function set that the implementation supports.
+</p>
+
+<div class="example" id="example-conformance-claim">
+  <p>
+      Example Server 2.4 is a conforming server for Socialbox Protocol version 1.0. It supports the <code>files</code>,
+      <code>inbox</code> and <code>chats</code> function sets.
+  </p>
+</div>
+
+<p>
+    An implementation MUST NOT claim support for a function set that it implements only in part, unless every part it
+    leaves out is identified as optional by that function set. Conformance claims are made by implementers. This
+    specification does not define a certification process.
+</p>
