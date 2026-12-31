@@ -31,7 +31,7 @@ Default Ref Status: current
   </p>
 </div>
 
-<h2 class="no-num" id="introduction">1.0 Introduction</h2>
+<h2 id="introduction">Introduction</h2>
 <p><em>This section is non-normative.</em></p>
 
 <p>
