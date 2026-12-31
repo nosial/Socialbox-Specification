@@ -5,13 +5,13 @@ Level: 1
 Status: LD
 URL: https://socialbox.example/spec/core/
 Editor: Socialbox Specification Contributors
-Date: Ongoing
 Abstract: The Socialbox Core Specification defines the shared mechanisms for decentralized communication, including
-discovery, cryptographic identity, authentication, sessions, encrypted messages, transports, RPC, federation,
-synchronization, contacts and notifications.
+    discovery, cryptographic identity, authentication, sessions, encrypted messages, transports, RPC, federation,
+    synchronization, contacts and notifications.
 Boilerplate: conformance no
 Markup Shorthands: markdown on
 Default Ref Status: current
+</pre>
 
 <div boilerplate="at-risk">
   <h2 class="no-num no-toc no-ref" id="sotd">Status of This Document</h2>
