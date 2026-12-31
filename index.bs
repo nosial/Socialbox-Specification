@@ -87,4 +87,10 @@ Default Ref Status: current
     feature defined by Socialbox.
 </p>
 
+<h3 id="design-principles">Design Principles</h3>
+
+<p>
+    The protocol is designed around the following principles. The requirements that put them into effect are defined in
+    the relevant sections of this specification.
+</p>
 
