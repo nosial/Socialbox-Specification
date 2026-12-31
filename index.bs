@@ -94,3 +94,98 @@ Default Ref Status: current
     the relevant sections of this specification.
 </p>
 
+<ul>
+  <li><strong>Privacy.</strong> Private content is encrypted end to end. Servers store and deliver it without being able
+      to read it.</li>
+  <li><strong>Security.</strong> The protocol assigns specific cryptographic algorithms to specific purposes.
+      Implementations do not substitute their own.</li>
+  <li><strong>Ownership of identity.</strong> An account belongs to the holder of its keys, not to the server that hosts
+      it.</li>
+  <li><strong>Interoperability.</strong> Implementations exchange the same data formats and follow the same procedures,
+      whatever language or platform they are built with.</li>
+  <li><strong>Decentralization.</strong> No single server, application or organization operates the network.</li>
+  <li><strong>Consistency.</strong> Delivery, synchronization, conflict handling and verification follow the same rules
+      in every implementation.</li>
+</ul>
+
+<h3 id="introduction-function-sets">Function Sets</h3>
+
+<p>
+    Protocol features are grouped into <em>function sets</em>. Each function set defines a collection of related features
+    and the rules for implementing them. Some function sets depend on others. A server advertises the function sets it
+    offers to clients, except where a function set defines otherwise.
+</p>
+
+<table class="data">
+  <caption>Socialbox function sets</caption>
+  <thead>
+    <tr>
+      <th scope="col">Function set</th>
+      <th scope="col">Purpose</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th scope="row"><code>core</code></th>
+      <td>Discovery, identity, authentication, sessions, encryption, federation, synchronization and contacts</td>
+    </tr>
+    <tr>
+      <th scope="row"><code>files</code></th>
+      <td>Encrypted file storage and sharing</td>
+    </tr>
+    <tr>
+      <th scope="row"><code>inbox</code></th>
+      <td>End-to-end encrypted mail, invitations and notifications between accounts</td>
+    </tr>
+    <tr>
+      <th scope="row"><code>boards</code></th>
+      <td>Discussion boards, announcement feeds, personal boards and private boards</td>
+    </tr>
+    <tr>
+      <th scope="row"><code>chats</code></th>
+      <td>Direct conversations, public group chats and private group chats</td>
+    </tr>
+    <tr>
+      <th scope="row"><code>proxy</code></th>
+      <td>Access to other servers through the home server, without exposing the device's network address to them</td>
+    </tr>
+    <tr>
+      <th scope="row"><code>bots</code></th>
+      <td>Automated accounts and bridges to other networks</td>
+    </tr>
+    <tr>
+      <th scope="row"><code>reports</code></th>
+      <td>Reports of abusive content, accounts, servers and links</td>
+    </tr>
+    <tr>
+      <th scope="row"><code>management</code></th>
+      <td>Administration of a server over the protocol</td>
+    </tr>
+    <tr>
+      <th scope="row"><code>p2p</code></th>
+      <td>Direct connections between devices for calls, screen sharing and data transfer</td>
+    </tr>
+  </tbody>
+</table>
+
+<h3 id="introduction-trust-model">Trust Model</h3>
+
+<p>
+    Socialbox limits the trust that users place in servers, including their own home server. The keys of an ordinary
+    account remain under its user's control. Content published by the account is signed, so others can verify its origin
+    without relying on the server that delivered it. Bot accounts are an exception: their keys are held by their server.
+</p>
+
+<p>
+    These protections have limits. A server can refuse service, become unavailable or apply its own administrative
+    policies, and it can observe the metadata needed to operate the protocol. Decentralization does not guarantee that
+    every server behaves honestly.
+</p>
+
+<h3 id="introduction-exclusions">What This Specification Does Not Define</h3>
+
+<p>
+    This specification defines how implementations communicate, not how they are built. It does not define the appearance
+    or navigation of client applications, the internal storage of servers, or the choice of programming language,
+    operating system or deployment architecture.
+</p>
