@@ -353,3 +353,123 @@ Default Ref Status: current
     leaves out is identified as optional by that function set. Conformance claims are made by implementers. This
     specification does not define a certification process.
 </p>
+
+<h2 id="terminology">Terminology</h2>
+
+<p>
+    This section defines the terms that are used throughout this specification. Terms that belong to a single part of
+    the protocol are defined where that part is specified. The definitions state what a term means; the requirements
+    that apply to it are given in the relevant sections.
+</p>
+
+<h3 id="terminology-participants">Participants</h3>
+
+<dl export>
+  <dt><dfn>Client</dfn></dt>
+  <dd>Software that connects to [=servers=] on behalf of an [=account=], or anonymously.</dd>
+  <dt><dfn>Server</dfn></dt>
+  <dd>Software that answers for a [=domain=]. A server acts in the client role when it connects to another server.</dd>
+  <dt><dfn>Domain</dfn></dt>
+  <dd>A DNS domain name that identifies one [=server=] in the network. It is a name, not a network location: the host
+      that answers for a domain is found through discovery.</dd>
+  <dt><dfn>User</dfn></dt>
+  <dd>The person or organization that controls an [=account=].</dd>
+  <dt><dfn>Home server</dfn></dt>
+  <dd>The [=server=] that currently hosts an [=account=]. An account has one home server at a time.</dd>
+  <dt><dfn>Remote server</dfn></dt>
+  <dd>From the point of view of an [=account=], any [=server=] other than its [=home server=].</dd>
+</dl>
+
+<h3 id="terminology-accounts">Accounts and Identity</h3>
+
+<dl export>
+  <dt><dfn>Account</dfn></dt>
+  <dd>An identity in the network, established by an [=account log=] and the keys recorded in it.</dd>
+  <dt><dfn>Address</dfn></dt>
+  <dd>Text that names an [=account=] or a [=space=] together with the [=domain=] that hosts it. The address of an
+      account has the form <code>username@domain</code>.</dd>
+  <dt><dfn>Original address</dfn></dt>
+  <dd>The [=address=] with which an [=account=] was created. It does not change when the account moves to another
+      [=home server=].</dd>
+  <dt><dfn>Account identifier</dfn></dt>
+  <dd>A value derived from the first entry of an [=account log=]. It identifies the [=account=] permanently, whatever
+      its current [=address=], keys or [=home server=].</dd>
+  <dt><dfn>Account key</dfn></dt>
+  <dd>The signature key pair that establishes ownership of an [=account=]. It can be replaced without changing the
+      [=account identifier=].</dd>
+  <dt><dfn>Account log</dfn></dt>
+  <dd>The append-only, hash-chained sequence of signed entries that records the keys of an [=account=], the
+      [=session signing keys=] that can act for it, and its changes of [=address=].</dd>
+  <dt><dfn>Bot</dfn></dt>
+  <dd>An automated [=account=] whose [=account key=] is held by its [=home server=] instead of by a [=user=].</dd>
+</dl>
+
+<p class="note">
+    Note: An address says where an account can be reached, and an account identifier says which account it is. After an
+    account moves, its former address can be assigned to a different account.
+</p>
+
+<h3 id="terminology-communication">Communication</h3>
+
+<dl export>
+  <dt><dfn>Host key</dfn></dt>
+  <dd>A signature key pair with which a [=server=] signs on behalf of its [=domain=].</dd>
+  <dt><dfn>Handshake</dfn></dt>
+  <dd>The exchange in which a [=client=] verifies a [=server=], both agree on encryption keys, and a [=session=] is
+      established or renewed.</dd>
+  <dt><dfn>Session</dfn></dt>
+  <dd>A lasting relationship between a [=client=] and a [=server=], established by a [=handshake=]. A session is not a
+      network connection: it can continue across several connections and transports.</dd>
+  <dt><dfn>Session signing key</dfn></dt>
+  <dd>A signature key pair, held by a [=client=], that identifies the client's [=sessions=] on behalf of an [=account=].
+      It acts for the account only while the [=account log=] lists it as active.</dd>
+  <dt><dfn>Authenticated session</dfn></dt>
+  <dd>A [=session=] in which the client has proven the identity it acts as and has completed every step that the server
+      requires of it.</dd>
+  <dt><dfn>Anonymous session</dfn></dt>
+  <dd>A [=session=] in which the client does not claim an identity.</dd>
+  <dt><dfn>Envelope</dfn></dt>
+  <dd>The encrypted and authenticated unit in which a [=client=] and a [=server=] exchange protocol messages, using the
+      keys agreed in the [=handshake=].</dd>
+  <dt><dfn>Method</dfn></dt>
+  <dd>A named operation that one party calls on another by remote procedure call.</dd>
+  <dt><dfn>Function set</dfn></dt>
+  <dd>A named group of related [=methods=], data structures and rules that is implemented as a unit.</dd>
+</dl>
+
+<h3 id="terminology-content">Content</h3>
+
+<dl export>
+  <dt><dfn>Signed object</dfn></dt>
+  <dd>A data structure that carries a signature over its fields and the public key of the signer.</dd>
+  <dt><dfn>Sealed value</dfn></dt>
+  <dd>Data that is encrypted so that only the holders of the key can read it, and any alteration of it is detected.</dd>
+  <dt><dfn>Private</dfn></dt>
+  <dd>Of content: encrypted end to end, so that the [=servers=] that store or deliver it cannot read it.</dd>
+  <dt><dfn>Public</dfn></dt>
+  <dd>Of content: readable by the [=server=] that hosts it, which decides who else has access. Public content is not
+      necessarily available to everyone.</dd>
+  <dt><dfn>Space</dfn></dt>
+  <dd>A [=board=] or a [=group chat=]. A space has an [=address=] of its own, an owner, and a signed record of how it is
+      governed.</dd>
+  <dt><dfn>Board</dfn></dt>
+  <dd>A [=space=] that holds posts and comments.</dd>
+  <dt><dfn>Group chat</dfn></dt>
+  <dd>A [=space=] in which its participants exchange messages.</dd>
+  <dt><dfn>Direct chat</dfn></dt>
+  <dd>A [=private=] conversation between two [=accounts=]. A direct chat has no address and is not a [=space=].</dd>
+  <dt><dfn>Origin server</dfn></dt>
+  <dd>The [=server=] that hosts a [=space=], identified by the [=domain=] in the address of the space.</dd>
+</dl>
+
+<div class="example" id="example-terminology">
+  <p>
+      Alice's account has the address <code>alice@example.com</code>, so the server of <code>example.com</code> is its
+      home server. Alice reads the public board <code>!gardening@example.org</code>. The server of
+      <code>example.org</code> is the origin server of that board and, for Alice's account, a remote server.
+  </p>
+  <p>
+      Alice later moves the account to <code>example.net</code>. Its address and home server change. Its account
+      identifier does not, and its original address is still <code>alice@example.com</code>.
+  </p>
+</div>
