@@ -52,12 +52,12 @@ Default Ref Status: current
     implementation, provided that both implementations conform to the applicable parts of the specification.
 </p>
 
-<h3 class="no-num" id="how-socialbox-works">How Socialbox Works</h3>
+<h3 id="how-socialbox-works">How Socialbox Works</h3>
 
 <p>
-    Every account has an address in the form <code>user@domain</code>. The domain identifies the administrative domain
-    responsible for the account's current home server, while the username identifies the account within that domain. Other
-    protocol entities use their own address forms, including addresses for chats and boards.
+    Every account has an address in the form <code>user@domain</code>. The domain identifies the server that
+    currently hosts the account, known as its home server, and the username identifies the account within that domain.
+    Other protocol entities use their own address forms, including addresses for chats and boards.
 </p>
 
 <p>
