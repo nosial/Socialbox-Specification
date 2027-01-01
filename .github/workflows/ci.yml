@@ -78,7 +78,9 @@ jobs:
           path: documentation
 
       - name: Upload documentation to release
-        run: gh release upload "$TAG" documentation/index.html --clobber
+        run: |
+          zip -r documentation.zip documentation
+          gh release upload "$TAG" documentation.zip --clobber
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
