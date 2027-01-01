@@ -602,7 +602,7 @@ Default Ref Status: current
 
 <p>
     The encoding of a value depends on where the value is used, as listed in the following table. A sender MUST use the
-    encoding that the table assigns.
+    encoding that the table assigns, unless the definition of a structure names another one.
 </p>
 
 <table class="data">
