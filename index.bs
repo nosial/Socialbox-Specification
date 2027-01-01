@@ -336,8 +336,8 @@ Default Ref Status: current
 <ul>
   <li>Implementations of the same major version interoperate. An implementation MUST NOT refuse a peer solely because its
       minor version is different.</li>
-  <li>Different major versions are not compatible. A client MUST refuse a server whose major version it does not
-      implement.</li>
+  <li>Different major versions are not compatible. A client MUST refuse a server, and a server MUST refuse a client, whose
+      major version it does not implement.</li>
   <li>A later minor version can add to the protocol, but does not change the meaning of anything that an earlier minor
       version defines.</li>
 </ul>
