@@ -582,6 +582,12 @@ Default Ref Status: current
 </table>
 
 <p>
+    Inside an [=envelope=], a few fields hold a generic value, whose type depends on another field. The data that accompanies
+    an error is an example. A generic value is null, a boolean, an integer, a 64-bit floating-point number, a string, bytes,
+    or a list or map of generic values.
+</p>
+
+<p>
     Positions, sequence numbers, sizes and counts are integers. An implementation MUST NOT let such a value wrap around or
     silently replace it with the largest value it can store.
 </p>
