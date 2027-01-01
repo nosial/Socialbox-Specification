@@ -721,13 +721,15 @@ Default Ref Status: current
 
 <p>
     Objects such as messages, posts and files are identified by UUIDs [[!RFC9562]]. An implementation that creates an
-    identifier MUST use one of the following versions:
+    identifier MUST use one of the following forms:
 </p>
 
 <ul>
-  <li>UUID version 7, for an identifier that is generated for a new object.</li>
+  <li>UUID version 7, for an identifier that is generated for a new object other than a file.</li>
   <li>UUID version 8, for an identifier that is derived from a hash. Its value is the first 16 bytes of the hash, in which
       the version and variant bits are then set as [[!RFC9562]] requires.</li>
+  <li>UUID version 8, for the identifier of a file. Its first 8 bytes identify the owner of the file, and the rest is random
+      except for the variant bits. The <code>files</code> function set defines how it is created.</li>
 </ul>
 
 <p>
