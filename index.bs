@@ -872,20 +872,20 @@ hex-digit       = %x61-66 / DIGIT    ; a to f, 0 to 9
 <p>
     On each server, accounts, [=public=] boards and public group chats share one set of names. A server MUST NOT assign a
     name to one of them while another holds it. A personal board is the one exception: it has the name of the account that
-    owns it.
+    owns it. An account that moves to another [=home server=] continues to hold its name on the server it left.
 </p>
 
-<p>A server MUST refuse to register an account whose name is one of the following:</p>
+<p>A server MUST NOT assign any of the following names to an account, a public board or a public group chat:</p>
 
 <ul>
   <li><code>host</code>, which a server uses as its own name when it acts in the client role;</li>
   <li><code>abuse</code>, <code>admin</code>, <code>anonymous</code>, <code>guest</code>, <code>postmaster</code>,
-      <code>root</code>, <code>support</code> or <code>system</code>;</li>
-  <li>a name that ends in <code>bot</code>, unless the account is a [=bot=].</li>
+      <code>root</code>, <code>support</code> or <code>system</code>.</li>
 </ul>
 
 <p>
-    The name of a bot MUST end in <code>bot</code>. A bot can therefore be recognized from its address alone.
+    The name of a [=bot=] MUST end in <code>bot</code>, and a server MUST refuse to register any other account with such a
+    name. A bot can therefore be recognized from its address alone.
 </p>
 
 <div class="example" id="example-addresses">
