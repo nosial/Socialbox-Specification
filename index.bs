@@ -295,6 +295,12 @@ Default Ref Status: current
   </tbody>
 </table>
 
+<figure id="figure-function-sets">
+  <img src="images/function_sets_figure.png" width="1058" height="595" style="max-width: 100%; height: auto"
+      alt="A dependency graph with core at the bottom. The function sets files, proxy, bots, reports and management each depend on core. The function sets inbox, boards and chats each depend on files. At the top, dashed arrows show that p2p depends on at least one of boards and chats.">
+  <figcaption>Dependencies between function sets</figcaption>
+</figure>
+
 <p>
     A server MUST advertise each optional function set it offers and MUST NOT advertise one it does not offer. There are
     two exceptions: <code>core</code> is implied, and <code>management</code> is disclosed only to the administrators of
