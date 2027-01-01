@@ -1067,6 +1067,11 @@ base64url-char = %x41-5A / %x61-7A / DIGIT / "-" / "_"
       keep those bytes unchanged and MUST NOT encode the content again.</li>
 </ul>
 
+<p>
+    Content can contain other content, such as a forwarded message that itself contains a forwarded message. A receiver MUST
+    reject content that is nested more than 8 levels deep, counting the outermost content as the first level.
+</p>
+
 <p class="note">
     Note: An implementation can therefore verify content that contains fields it does not recognize.
 </p>
