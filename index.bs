@@ -660,6 +660,7 @@ Default Ref Status: current
   <li>A sender MUST encode bytes as the <code>bin</code> format family in MessagePack and as a base64url string
       [[!RFC4648]] without padding in JSON.</li>
   <li>A sender MUST encode a UUID as a string, in the text form defined by [[!RFC9562]].</li>
+  <li>A receiver MUST treat a field whose value is null as absent.</li>
 </ul>
 
 <p>A receiver MUST reject an encoded value as a whole if any of the following is true:</p>
