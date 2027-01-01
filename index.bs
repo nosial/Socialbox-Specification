@@ -82,6 +82,12 @@ Default Ref Status: current
     without registering on that other domain's server.
 </p>
 
+<figure id="figure-network">
+  <img src="images/network_figure.png" width="1058" height="595" style="max-width: 100%; height: auto"
+      alt="Three servers, coffee.com, teapot.net and sugar.org. Two-way arrows join coffee.com to teapot.net and to sugar.org. Each server has one client, joined by an arrow to that server only: a desktop client for alice@coffee.com, a mobile client for bob@teapot.net and a web client for dylan@sugar.org.">
+  <figcaption>Independent servers communicate directly, and each account is hosted by its home server</figcaption>
+</figure>
+
 <p>
     An account has a cryptographic identity. Its ownership is established through cryptographic keys and a signed
     account history, not through an entry in a server's database. A server hosts the account and provides the
