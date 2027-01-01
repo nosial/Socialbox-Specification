@@ -909,9 +909,9 @@ hex-digit       = %x61-66 / DIGIT    ; a to f, 0 to 9
 </p>
 
 <p>
-    Inside an [=envelope=], a typed key is a structure that holds the name of the algorithm and the bytes of the key. Where
-    a typed key is written as text, it consists of the name of the algorithm, a colon, and the bytes of the key in
-    base64url [[!RFC4648]] without padding:
+    In Cap'n Proto, a typed key is a structure that holds the name of the algorithm and the bytes of the key. In JSON and
+    MessagePack, and wherever else a typed key is written as text, it is a string that consists of the name of the algorithm,
+    a colon, and the bytes of the key in base64url [[!RFC4648]] without padding:
 </p>
 
 <pre>
@@ -919,11 +919,6 @@ typed-key      = algorithm-name ":" 1*base64url-char
 algorithm-name = 1*( alphanum / "-" )
 base64url-char = %x41-5A / %x61-7A / DIGIT / "-" / "_"
 </pre>
-
-<p class="issue">
-    The form of a typed key in JSON and MessagePack has to be confirmed: either the text form above, or a map that holds
-    the name of the algorithm and the bytes of the key.
-</p>
 
 <p>
     A receiver MUST reject a typed key if its algorithm is not the one required where the key is used, or if the length of
