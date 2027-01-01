@@ -1276,14 +1276,8 @@ object hash  = H(lp(signed bytes))
 </p>
 
 <figure id="figure-signed-object">
-  <p class="issue">
-      Diagram to be supplied. A wide row of adjoining boxes shows the signed bytes, from left to right: "label", "field
-      1", "field 2", "…" and "key(signer)". A bracket under the whole row is marked "signed bytes". Two arrows leave the
-      bracket. The first leads to a box marked "sign", into which a key icon marked "signer's private key" also points,
-      and from there to a box marked "signature". The second leads to a box marked "H(lp(…))" and from there to a box
-      marked "object hash". No line joins the signature and the object hash, which shows that the hash does not depend
-      on the signature.
-  </p>
+  <img src="images/signed_object_figure.png" width="1058" height="595" style="max-width: 100%; height: auto"
+      alt="A row of adjoining boxes shows the signed bytes: label, field 1, field 2, further fields, and key(signer). Two arrows leave a bracket under the whole row. One leads to a box marked sign, into which the signer's private key also points, and from there to the signature. The other leads to a box marked H(lp(..)), and from there to the object hash. Nothing joins the signature and the object hash.">
   <figcaption>The signature and the object hash are computed from the same bytes</figcaption>
 </figure>
 
@@ -1372,15 +1366,8 @@ ciphertext = ML-KEM ciphertext (1,088 bytes) || ephemeral X25519 public key (32 
 </ol>
 
 <figure id="figure-key-encapsulation">
-  <p class="issue">
-      Diagram to be supplied. Two columns are marked "Sender" and "Holder of the key pair". At the top, an arrow marked
-      "public key" leads from the holder to the sender, and shows the key as two adjoining boxes, "ML-KEM, 1,184 bytes"
-      and "X25519, 32 bytes". Below it, an arrow marked "ciphertext" leads from the sender to the holder, and shows the
-      ciphertext as two adjoining boxes, "ML-KEM, 1,088 bytes" and "X25519, 32 bytes". In each column, two boxes marked
-      "ML-KEM shared secret" and "X25519 shared secret" lead down into a box marked "DeriveKey", into which two thinner
-      arrows marked "ciphertext" and "public key" also point. Each "DeriveKey" box leads to a box marked "secret, 32
-      bytes". An equals sign joins the two secrets across the columns.
-  </p>
+  <img src="images/key_encapsulation_figure.png" width="1058" height="595" style="max-width: 100%; height: auto"
+      alt="The holder of the key pair sends a public key to the sender, made of an ML-KEM part of 1,184 bytes and an X25519 part of 32 bytes. The sender returns a ciphertext, made of an ML-KEM part of 1,088 bytes and an X25519 part of 32 bytes. On each side, an ML-KEM shared secret, an X25519 shared secret, the ciphertext and the public key lead into DeriveKey, which leads to a secret of 32 bytes. An equals sign joins the two secrets.">
   <figcaption>Both sides derive the same secret from two independent algorithms</figcaption>
 </figure>
 
@@ -1481,14 +1468,8 @@ pad(x) = len(x) as an unsigned 32-bit integer in big-endian byte order || x || z
 </ul>
 
 <figure id="figure-sealed-value">
-  <p class="issue">
-      Diagram to be supplied. Two rows of adjoining boxes. The upper row shows a padded plaintext: "length, 4 bytes",
-      "x" and "zero bytes", with a bracket above the row marked "a power of two, at least 256 bytes". An arrow marked
-      "AEAD" leads down to the lower row, which shows a sealed value: "nonce, 12 bytes", "ciphertext" and "tag, 16
-      bytes". The ciphertext box is as wide as the whole upper row. A key icon and a box marked "additional
-      authenticated data" point at the arrow, and the additional data is drawn outside the lower row to show that it is
-      not part of the sealed value.
-  </p>
+  <img src="images/sealed_value_figure.png" width="1058" height="595" style="max-width: 100%; height: auto"
+      alt="Two rows of adjoining boxes. The upper row is the padded plaintext: a length of 4 bytes, x, and zero bytes, which together are a power of two and at least 256 bytes long. An arrow leads down to the lower row, and a key and the additional authenticated data point at that arrow. The lower row is the sealed value: a nonce of 12 bytes, the ciphertext, and a tag of 16 bytes.">
   <figcaption>A padded plaintext and the sealed value that contains it</figcaption>
 </figure>
 
