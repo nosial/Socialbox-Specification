@@ -20,6 +20,18 @@ Default Ref Status: current
     "href": "https://capnproto.org/encoding.html",
     "publisher": "Cap'n Proto"
   },
+  "FIPS203": {
+    "title": "Module-Lattice-Based Key-Encapsulation Mechanism Standard",
+    "href": "https://csrc.nist.gov/pubs/fips/203/final",
+    "publisher": "National Institute of Standards and Technology",
+    "date": "August 2024"
+  },
+  "FIPS204": {
+    "title": "Module-Lattice-Based Digital Signature Standard",
+    "href": "https://csrc.nist.gov/pubs/fips/204/final",
+    "publisher": "National Institute of Standards and Technology",
+    "date": "August 2024"
+  },
   "MSGPACK": {
     "title": "MessagePack Specification",
     "href": "https://github.com/msgpack/msgpack/blob/master/spec.md",
@@ -1038,10 +1050,14 @@ base64url-char = %x41-5A / %x61-7A / DIGIT / "-" / "_"
 <h4 id="data-model-domain-separation">Domain Separation</h4>
 
 <p>
-    Every layout that is signed or authenticated MUST begin with <code>str</code> of a <dfn export>domain separation
-    label</dfn>: the characters <code>SB</code>, a space, and the purpose of the layout. The label is stated where the
-    layout is defined. It ensures that a signature made for one purpose cannot be presented as a signature made for
-    another.
+    Every layout that is signed MUST begin with <code>str</code> of a <dfn export>domain separation label</dfn>: the
+    characters <code>SB</code>, a space, and the purpose of the layout. The label is stated where the layout is defined. It
+    ensures that a signature made for one purpose cannot be presented as a signature made for another.
+</p>
+
+<p>
+    The input of a message authentication code and the additional authenticated data of an encrypted value begin with such a
+    label as well, unless their definition states otherwise.
 </p>
 
 <p class="note">
@@ -1074,4 +1090,471 @@ base64url-char = %x41-5A / %x61-7A / DIGIT / "-" / "_"
 
 <p class="note">
     Note: An implementation can therefore verify content that contains fields it does not recognize.
+</p>
+
+<h2 id="cryptography">Cryptography</h2>
+
+<p>
+    This section assigns an algorithm to each cryptographic purpose, and defines the signed and encrypted structures
+    that the rest of this specification builds on. The keys that accounts and servers hold, and the use of these
+    structures in a [=handshake=] or an [=envelope=], are specified where those parts of the protocol are defined.
+</p>
+
+<h3 id="cryptography-algorithms">Algorithms</h3>
+
+<p>
+    Every cryptographic operation has one of the roles in the following table. Each role has exactly one algorithm, and
+    the name of the algorithm identifies it wherever the protocol refers to it.
+</p>
+
+<table class="data">
+  <caption>Roles and their algorithms</caption>
+  <thead>
+    <tr>
+      <th scope="col">Role</th>
+      <th scope="col">Algorithm name</th>
+      <th scope="col">Definition</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th scope="row"><code>sign</code></th>
+      <td><code>ml-dsa-65</code></td>
+      <td>ML-DSA-65 [[!FIPS204]], with public keys of 1,952 bytes and signatures of 3,309 bytes</td>
+    </tr>
+    <tr>
+      <th scope="row"><code>kex</code></th>
+      <td><code>x25519-mlkem768</code></td>
+      <td>ML-KEM-768 [[!FIPS203]] combined with X25519 [[!RFC7748]], as defined in [[#cryptography-kem]], with public keys of
+          1,216 bytes and ciphertexts of 1,120 bytes</td>
+    </tr>
+    <tr>
+      <th scope="row"><code>kdf</code></th>
+      <td><code>hkdf-sha256</code></td>
+      <td>HKDF with SHA-256 [[!RFC5869]]</td>
+    </tr>
+    <tr>
+      <th scope="row"><code>aead</code></th>
+      <td><code>chacha20-poly1305</code></td>
+      <td>ChaCha20-Poly1305 [[!RFC8439]], with keys of 32 bytes, nonces of 12 bytes and tags of 16 bytes</td>
+    </tr>
+    <tr>
+      <th scope="row"><code>hash</code></th>
+      <td><code>sha256</code></td>
+      <td>SHA-256 [[!FIPS-180-4]], with an output of 32 bytes</td>
+    </tr>
+    <tr>
+      <th scope="row"><code>mac</code></th>
+      <td><code>hmac-sha256</code></td>
+      <td>HMAC with SHA-256 [[!RFC2104]], with an output of 32 bytes</td>
+    </tr>
+    <tr>
+      <th scope="row"><code>pbkdf</code></th>
+      <td><code>argon2id</code></td>
+      <td>Argon2id version 0x13 [[!RFC9106]], with 3 passes, 65,536 KiB of memory, 1 lane, a salt of 16 bytes and an output of
+          32 bytes</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>The following requirements apply wherever an algorithm is used:</p>
+
+<ul>
+  <li>An implementation MUST reject an algorithm name that the table does not assign to the role in question.</li>
+  <li>An implementation MUST reject a public key, signature or key encapsulation ciphertext whose length is not the one
+      given in the table, before it uses the value in any cryptographic operation.</li>
+  <li>When an operation fails, an implementation MUST NOT try it again with another algorithm, or with a key other than
+      those the protocol allows for the value.</li>
+  <li>The parameters of <code>argon2id</code> are fixed. An implementation MUST NOT accept other parameters from a
+      peer.</li>
+  <li>An implementation MUST reject an empty password.</li>
+</ul>
+
+<p>This specification writes the operations as follows:</p>
+
+<ul>
+  <li><code>H(x)</code> is the SHA-256 hash of <code>x</code>.</li>
+  <li><code>HMAC(key, x)</code> is the message authentication code of <code>x</code>.</li>
+  <li><code>HKDF(salt, ikm, info, length)</code> is HKDF-Extract followed by HKDF-Expand, with an output of
+      <code>length</code> bytes.</li>
+  <li><code>AEAD(key, nonce, plaintext, aad)</code> is the ciphertext of <code>plaintext</code> followed by its tag,
+      where <code>aad</code> is the additional authenticated data.</li>
+  <li><code>label(purpose)</code> is <code>str</code> of the [=domain separation label=] for <code>purpose</code>. For
+      example, <code>label("kem-seed")</code> is <code>str("SB kem-seed")</code>.</li>
+</ul>
+
+<h3 id="cryptography-random">Random Values</h3>
+
+<p>
+    Seeds, keys, nonces, salts, tokens and the random parts of identifiers MUST come from a cryptographically secure
+    random number generator that is provided or seeded by the operating system. The following requirements also apply:
+</p>
+
+<ul>
+  <li>A random seed or key MUST be made of as many random bytes as it is long. It MUST NOT be derived from a time, a
+      counter or any other value that can be guessed.</li>
+  <li>If the generator fails, the implementation MUST abandon the operation. It MUST NOT use another source
+      instead.</li>
+  <li>Two copies of a running implementation MUST NOT produce the same random values.</li>
+</ul>
+
+<p class="note">
+    Note: A copy can arise when a virtual machine is cloned or restored from a snapshot, or when a process is
+    duplicated. The generator then has to be seeded again before it is used.
+</p>
+
+<h3 id="cryptography-keys">Key Pairs and Fingerprints</h3>
+
+<p>
+    The private key of every key pair is a <dfn export>seed</dfn> of 32 bytes, from which both halves of the pair are
+    computed. For <code>ml-dsa-65</code>, the seed is the input ξ of <code>ML-DSA.KeyGen_internal</code> [[!FIPS204]].
+    For <code>x25519-mlkem768</code>, it is expanded as defined in [[#cryptography-kem]]. A seed is either random or the
+    output of a [key derivation](#cryptography-derivation).
+</p>
+
+<p>
+    The <dfn export>fingerprint</dfn> of a [=typed key=] <code>k</code> is <code>H(key(k))</code>. It is used where a
+    complete public key would be too long. A fingerprint identifies a key but does not replace it: an implementation
+    that verifies a signature needs the key itself, and MUST check that the key has the expected fingerprint.
+</p>
+
+<h3 id="cryptography-derivation">Key Derivation</h3>
+
+<p>
+    Keys are derived from other secrets with the function <code>DeriveKey</code>, except where a definition uses
+    <code>HKDF</code> directly. Its inputs are the purpose of the key, a context, and the secret from which the key is
+    derived. The result is 32 bytes long.
+</p>
+
+<pre>
+DeriveKey(purpose, context, secret) =
+    HKDF(salt   = H(label(purpose) || lp(context)),
+         ikm    = secret,
+         info   = label(purpose),
+         length = 32)
+</pre>
+
+<p>
+    The context is a byte sequence that binds the key to the place where it is used, such as an account or a position in
+    a sequence. Each use of <code>DeriveKey</code> states its purpose and its context. An implementation MUST NOT use a
+    derived key for any other purpose.
+</p>
+
+<h3 id="cryptography-signatures">Signatures</h3>
+
+<p>
+    Signatures are made with the pure version of ML-DSA-65, not its pre-hash version, and with an empty context string.
+    A signer MUST use the hedged variant, in which every signature includes new random bytes.
+</p>
+
+<p class="note">
+    Note: Signing the same bytes twice therefore gives two different signatures, and both are valid. A signature cannot
+    be used to identify what was signed.
+</p>
+
+<h3 id="cryptography-signed-objects">Signed Objects</h3>
+
+<p>
+    The definition of a [=signed object=] states its purpose, its fields and their order. Besides those fields, the
+    object carries the public key of its signer and the signature. The signer's key is in the field <code>signer</code>
+    unless the definition gives that field another name.
+</p>
+
+<p>The signature and the <dfn export>object hash</dfn> of a signed object are computed as follows:</p>
+
+<pre>
+signed bytes = label(purpose) || fields || key(signer)
+signature    = the signature of the signer over the signed bytes
+object hash  = H(lp(signed bytes))
+</pre>
+
+<p>
+    In the signed bytes, <code>fields</code> is the [=canonical byte layout=] of each field in the order of the
+    definition, unless the definition states otherwise. A field that holds another signed object is written as
+    <code>lp</code> of the [=object hash=] of that object. If a definition leaves a field out of the signed bytes, the
+    signature does not protect that field.
+</p>
+
+<figure id="figure-signed-object">
+  <p class="issue">
+      Diagram to be supplied. A wide row of adjoining boxes shows the signed bytes, from left to right: "label", "field
+      1", "field 2", "…" and "key(signer)". A bracket under the whole row is marked "signed bytes". Two arrows leave the
+      bracket. The first leads to a box marked "sign", into which a key icon marked "signer's private key" also points,
+      and from there to a box marked "signature". The second leads to a box marked "H(lp(…))" and from there to a box
+      marked "object hash". No line joins the signature and the object hash, which shows that the hash does not depend
+      on the signature.
+  </p>
+  <figcaption>The signature and the object hash are computed from the same bytes</figcaption>
+</figure>
+
+<p>To verify a signed object, an implementation MUST perform the following steps:</p>
+
+<ol>
+  <li>If a required field is missing, or a field has a value that its definition does not allow, reject the object.</li>
+  <li>If the signer's key is not an <code>ml-dsa-65</code> key, or is not a key that the definition of the object allows
+      to sign it, reject the object.</li>
+  <li>Compute the signed bytes from the fields of the object.</li>
+  <li>If the signature is not valid for the signed bytes and the signer's key, reject the object.</li>
+  <li>Accept the object.</li>
+</ol>
+
+<p>
+    An implementation that rejects a signed object MUST reject all of it. It MUST NOT use any of its fields, or store or
+    display the object as genuine.
+</p>
+
+<p>
+    Two signed objects are the same object if their object hashes are equal, even if their signatures differ. An
+    implementation MUST verify the signature of every copy that it receives, including a copy whose object hash it
+    already knows.
+</p>
+
+<p>
+    Some signatures are not part of a signed object, such as those exchanged in a [=handshake=]. The bytes that they
+    cover are stated where they are defined.
+</p>
+
+<h3 id="cryptography-kem">Hybrid Key Encapsulation</h3>
+
+<p>
+    Key encapsulation lets a sender and the holder of an <code>x25519-mlkem768</code> key pair agree on a secret of 32
+    bytes. It combines ML-KEM-768 with X25519, so that the secret remains protected as long as either of them is secure.
+</p>
+
+<p>A [=seed=] is expanded into the private keys of both algorithms:</p>
+
+<pre>
+expanded           = HKDF(salt = H(label("kem-seed")), ikm = seed, info = label("kem-seed"), length = 96)
+ML-KEM seed        = the first 64 bytes of expanded
+X25519 private key = the last 32 bytes of expanded
+</pre>
+
+<p>
+    The ML-KEM seed is the input <code>d || z</code> of <code>ML-KEM.KeyGen_internal</code> [[!FIPS203]], with
+    <code>d</code> first. Public keys and ciphertexts consist of an ML-KEM part followed by an X25519 part:
+</p>
+
+<pre>
+public key = ML-KEM encapsulation key (1,184 bytes) || X25519 public key (32 bytes)
+ciphertext = ML-KEM ciphertext (1,088 bytes) || ephemeral X25519 public key (32 bytes)
+</pre>
+
+<p>
+    The operation <dfn export>encapsulate</dfn> takes a public key, and returns a ciphertext and a secret. The sender
+    MUST perform the following steps:
+</p>
+
+<ol>
+  <li>If the ML-KEM part of the public key does not pass the encapsulation key check of [[!FIPS203]], section 7.2,
+      fail.</li>
+  <li>Encapsulate to the ML-KEM part with new random bytes, which gives an ML-KEM ciphertext and a shared secret
+      <var ignore>m</var>.</li>
+  <li>Generate a new random X25519 private key of 32 bytes, and compute its public key.</li>
+  <li>Compute the X25519 shared secret <var ignore>x</var> of that private key and the X25519 part of the public key. If
+      every byte of <var ignore>x</var> is zero, fail.</li>
+  <li>Let <var ignore>ciphertext</var> be the ML-KEM ciphertext followed by the X25519 public key from step 3.</li>
+  <li>Return <var ignore>ciphertext</var> and
+      <code>DeriveKey("hybrid-kem", lp(ciphertext) || lp(public key), m || x)</code>.</li>
+</ol>
+
+<p>
+    The operation <dfn export>decapsulate</dfn> takes a key pair and a ciphertext, and returns a secret. The holder of
+    the key pair MUST perform the following steps:
+</p>
+
+<ol>
+  <li>If the ciphertext is not 1,120 bytes long, fail.</li>
+  <li>Decapsulate the ML-KEM part of the ciphertext, which gives a shared secret <var ignore>m</var>.</li>
+  <li>Compute the X25519 shared secret <var ignore>x</var> of the X25519 private key and the X25519 part of the
+      ciphertext. If every byte of <var ignore>x</var> is zero, fail.</li>
+  <li>Return <code>DeriveKey("hybrid-kem", lp(ciphertext) || lp(public key), m || x)</code>, where the public key is
+      that of the key pair.</li>
+</ol>
+
+<figure id="figure-key-encapsulation">
+  <p class="issue">
+      Diagram to be supplied. Two columns are marked "Sender" and "Holder of the key pair". At the top, an arrow marked
+      "public key" leads from the holder to the sender, and shows the key as two adjoining boxes, "ML-KEM, 1,184 bytes"
+      and "X25519, 32 bytes". Below it, an arrow marked "ciphertext" leads from the sender to the holder, and shows the
+      ciphertext as two adjoining boxes, "ML-KEM, 1,088 bytes" and "X25519, 32 bytes". In each column, two boxes marked
+      "ML-KEM shared secret" and "X25519 shared secret" lead down into a box marked "DeriveKey", into which two thinner
+      arrows marked "ciphertext" and "public key" also point. Each "DeriveKey" box leads to a box marked "secret, 32
+      bytes". An equals sign joins the two secrets across the columns.
+  </p>
+  <figcaption>Both sides derive the same secret from two independent algorithms</figcaption>
+</figure>
+
+<p>
+    Decapsulating an altered ciphertext usually succeeds, but returns a secret that is unrelated to the one the sender
+    has. An implementation MUST NOT treat a successful decapsulation as proof that the ciphertext is genuine. The
+    ciphertext is genuine only if a value encrypted or authenticated with the resulting secret verifies.
+</p>
+
+<div class="example" id="example-key-encapsulation">
+  <p>
+      The following values can be used to test an implementation. <code>seq(n)</code> is the 32 bytes <code>n</code>,
+      <code>n + 1</code> and so on up to <code>n + 31</code>. The ciphertext is made by encapsulating to the
+      <code>x25519-mlkem768</code> key in the table, with <code>seq(64)</code> as the random input of ML-KEM and
+      <code>seq(96)</code> as the ephemeral X25519 private key. Results are written in hexadecimal.
+  </p>
+  <table class="data">
+    <thead>
+      <tr>
+        <th scope="col">Value</th>
+        <th scope="col">Result</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><code>H</code> of the <code>ml-dsa-65</code> public key with the seed <code>seq(0)</code></td>
+        <td><code>d666806e11cee19a7c989f7445f90dd4<wbr>19cf4d2d51db8c0fdb4c0f0a542238c9</code></td>
+      </tr>
+      <tr>
+        <td><code>H</code> of the <code>x25519-mlkem768</code> public key with the seed <code>seq(32)</code></td>
+        <td><code>844af4e4e0adac641effcaed7f15ba1b<wbr>0163aea4c8685ba3b8e6c8265a39c87b</code></td>
+      </tr>
+      <tr>
+        <td><code>H</code> of the ciphertext</td>
+        <td><code>04c24a6e2d503ed4e173933691249e46<wbr>73f2b0bca81c65a3fab9778035b0fdee</code></td>
+      </tr>
+      <tr>
+        <td>The secret</td>
+        <td><code>36d963ea753b126f20ed22850b8db547<wbr>dc5a59763ce50dde480a5ac32f66eee0</code></td>
+      </tr>
+      <tr>
+        <td>The secret if the lowest bit of the first byte of the ciphertext is inverted</td>
+        <td><code>904799b8b0726f58ef68c40efe8d17ca<wbr>4ffb5b6d00f8499017ac9ee47f5f84f0</code></td>
+      </tr>
+      <tr>
+        <td>The secret if the lowest bit of the first byte of the X25519 part is inverted instead</td>
+        <td><code>754b57c5f4f335657bb1adfb9f67eecf<wbr>dc8fa979a2007c2a63227c54cbe22cce</code></td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<h3 id="cryptography-sealed-values">Sealed Values</h3>
+
+<p>A [=sealed value=] is a byte sequence with the following form:</p>
+
+<pre>
+sealed value = nonce || AEAD(key, nonce, plaintext, aad)
+</pre>
+
+<p>
+    It is 28 bytes longer than its plaintext: 12 bytes for the nonce and 16 bytes for the tag. Each definition of a
+    sealed value states the key and the additional authenticated data. That data binds the value to the place where it
+    belongs, so the value cannot be moved to another place without being detected.
+</p>
+
+<ul>
+  <li>The sender MUST generate a new random nonce for every sealed value, even if it seals the same plaintext
+      again.</li>
+  <li>An implementation MUST NOT seal more than 2<sup>32</sup> values with the same key. Attempts that fail after the
+      nonce was generated count toward this limit.</li>
+  <li>A receiver MUST reject a sealed value that is shorter than 28 bytes, or whose tag does not verify. It MUST NOT use
+      or display any part of the plaintext before the tag has been verified.</li>
+</ul>
+
+<h4 id="cryptography-padding">Padding</h4>
+
+<p>
+    The length of a sealed value reveals the length of its plaintext. Where a definition states that a plaintext is
+    padded, the sender MUST pad it before sealing it, as follows:
+</p>
+
+<pre>
+pad(x) = len(x) as an unsigned 32-bit integer in big-endian byte order || x || zero bytes
+</pre>
+
+<p>
+    The number of zero bytes is the smallest for which the length of the result is a power of two and at least 256. The
+    4 bytes that state the length of <code>x</code> are part of the result.
+</p>
+
+<p>After it opens a padded value, a receiver MUST reject the value if any of the following is true:</p>
+
+<ul>
+  <li>it is shorter than 4 bytes;</li>
+  <li>its length is not the one to which a plaintext of the stated length is padded;</li>
+  <li>any of the bytes after <code>x</code> is not zero.</li>
+</ul>
+
+<figure id="figure-sealed-value">
+  <p class="issue">
+      Diagram to be supplied. Two rows of adjoining boxes. The upper row shows a padded plaintext: "length, 4 bytes",
+      "x" and "zero bytes", with a bracket above the row marked "a power of two, at least 256 bytes". An arrow marked
+      "AEAD" leads down to the lower row, which shows a sealed value: "nonce, 12 bytes", "ciphertext" and "tag, 16
+      bytes". The ciphertext box is as wide as the whole upper row. A key icon and a box marked "additional
+      authenticated data" point at the arrow, and the additional data is drawn outside the lower row to show that it is
+      not part of the sealed value.
+  </p>
+  <figcaption>A padded plaintext and the sealed value that contains it</figcaption>
+</figure>
+
+<div class="example" id="example-padding">
+  <p>
+      A plaintext of 252 bytes is padded to 256 bytes, and its sealed value is 284 bytes long. A plaintext of 253 bytes
+      no longer fits together with its length, so it is padded to 512 bytes.
+  </p>
+</div>
+
+<p>
+    A [=server=] that stores padded values can check, without being able to read them, that the length of each one less
+    28 bytes is a power of two and at least 256. [=Envelopes=] use a different padding, which is defined with them.
+</p>
+
+<h3 id="cryptography-sealed-keys">Sealing to a Public Key</h3>
+
+<p>
+    A secret is encrypted to the holder of an <code>x25519-mlkem768</code> key as a <dfn export>sealed key</dfn>, a
+    structure with the following fields:
+</p>
+
+<pre>
+SealedKey = {recipient: string, encapsulation: bytes, wrapped_key: bytes}
+</pre>
+
+<p>
+    The field <code>recipient</code> is the [=address=] of the [=account=] that the secret is for. It MUST NOT be the
+    address of a server. Each use of a sealed key states its purpose and its context. To seal a secret, the sender MUST
+    perform the following steps:
+</p>
+
+<ol>
+  <li>[=Encapsulate=] to the recipient's public key. Let <code>encapsulation</code> be the ciphertext and
+      <var ignore>s</var> the secret that this returns.</li>
+  <li>
+    <p>Derive the wrapping key:</p>
+    <pre>
+wrapping key = DeriveKey(purpose,
+    lp(context) || str(recipient) || lp(encapsulation) || key(recipient's public key),
+    s)
+    </pre>
+  </li>
+  <li>Let <code>wrapped_key</code> be <code>AEAD(wrapping key, nonce, secret, context)</code>, where the nonce is 12
+      zero bytes and the secret is the one to be sealed.</li>
+</ol>
+
+<p>
+    To open a sealed key, the recipient [=decapsulates=] <code>encapsulation</code> with its key pair, derives the same
+    wrapping key, and decrypts <code>wrapped_key</code> with the same nonce and context. The recipient MUST reject the
+    sealed key if any of these steps fails, or if the tag does not verify.
+</p>
+
+<p>
+    The nonce is constant, so a wrapping key can protect only one value. The sender MUST encapsulate again for every
+    secret it seals, including when it seals the same secret to the same recipient again or repeats an attempt that
+    failed. It can send a finished sealed key more than once.
+</p>
+
+<p>
+    A structure that carries a sealed key can leave out <code>recipient</code> if the recipient is known from elsewhere
+    in that structure. The address is still part of the derivation of the wrapping key.
+</p>
+
+<p class="note">
+    Note: The address, the public key and the context are all bound to the wrapping key. A sealed key that is presented
+    as addressed to another account, or moved to another context, does not open. A sealed key does not identify its
+    sender. Where the sender matters, the structure that carries the sealed key provides a signature.
 </p>
