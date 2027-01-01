@@ -13,6 +13,21 @@ Markup Shorthands: markdown on
 Default Ref Status: current
 </pre>
 
+<pre class="biblio">
+{
+  "CAPNPROTO": {
+    "title": "Cap'n Proto: Encoding Spec",
+    "href": "https://capnproto.org/encoding.html",
+    "publisher": "Cap'n Proto"
+  },
+  "MSGPACK": {
+    "title": "MessagePack Specification",
+    "href": "https://github.com/msgpack/msgpack/blob/master/spec.md",
+    "publisher": "MessagePack"
+  }
+}
+</pre>
+
 <div boilerplate="copyright">
   This specification is licensed under the
   <a href="https://www.gnu.org/licenses/old-licenses/gpl-2.0.html">GNU General Public License, version 2</a>.
