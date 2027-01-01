@@ -433,7 +433,8 @@ Default Ref Status: current
 
 <p class="note">
     Note: An address says where an account can be reached, and an account identifier says which account it is. After an
-    account moves, its former address can be assigned to a different account.
+    account is deleted or erased, its address can be assigned to a different account, which has a different account
+    identifier.
 </p>
 
 <h3 id="terminology-communication">Communication</h3>
