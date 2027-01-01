@@ -500,3 +500,553 @@ Default Ref Status: current
       identifier does not, and its original address is still <code>alice@example.com</code>.
   </p>
 </div>
+
+<figure id="figure-account-move">
+  <img src="images/account_move_figure.png" width="1058" height="595" style="max-width: 100%; height: auto"
+      alt="Two panels joined by an arrow. Before the move, the server coffee.com hosts an account with the address alice@coffee.com. After the move, the server teapot.net hosts it with the address alicedoe@teapot.net, marked as changed. The original address, alice@coffee.com, and the account identifier are the same in both panels and are marked as unchanged.">
+  <figcaption>What changes, and what does not, when an account moves to another home server</figcaption>
+</figure>
+
+<h2 id="data-model">Data Model</h2>
+
+<p>
+    This section defines the values that clients and servers exchange, how those values are encoded, and the byte layout
+    over which signatures and other cryptographic operations are computed. The rest of this specification refers to these
+    types by name. Cryptographic algorithms, and the structures built from them, are specified separately.
+</p>
+
+<h3 id="data-model-notation">Notation</h3>
+
+<p>This specification describes data with the following notation:</p>
+
+<ul>
+  <li>A structure is written as a list of named fields between braces. A field whose name is followed by a question mark
+      is optional, and every other field is required. For example, <code>{name: string, picture?: bytes}</code> has one
+      required and one optional field.</li>
+  <li>The operator <code>||</code> joins two byte sequences.</li>
+  <li>Text formats are defined in Augmented Backus-Naur Form (ABNF) [[!RFC5234]]. The rule <code>DIGIT</code> is one of its
+      core rules.</li>
+</ul>
+
+<h3 id="data-model-types">Data Types</h3>
+
+<p>Every value in the protocol has one of the types in the following table, or is a structure composed of them.</p>
+
+<table class="data">
+  <caption>Data types</caption>
+  <thead>
+    <tr>
+      <th scope="col">Type</th>
+      <th scope="col">Values</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th scope="row">string</th>
+      <td>A sequence of Unicode characters [[!UNICODE]], encoded as UTF-8 [[!RFC3629]]</td>
+    </tr>
+    <tr>
+      <th scope="row">integer</th>
+      <td>A signed 64-bit integer, from −2<sup>63</sup> to 2<sup>63</sup> − 1</td>
+    </tr>
+    <tr>
+      <th scope="row">boolean</th>
+      <td>True or false</td>
+    </tr>
+    <tr>
+      <th scope="row">bytes</th>
+      <td>A sequence of zero or more bytes</td>
+    </tr>
+    <tr>
+      <th scope="row">UUID</th>
+      <td>A 128-bit identifier, as described in [[#data-model-identifiers]]</td>
+    </tr>
+    <tr>
+      <th scope="row">timestamp</th>
+      <td>An integer that states a point in time, as described in [[#data-model-identifiers]]</td>
+    </tr>
+    <tr>
+      <th scope="row">enumeration</th>
+      <td>One of a defined set of named values</td>
+    </tr>
+    <tr>
+      <th scope="row">list</th>
+      <td>An ordered sequence of values of one type</td>
+    </tr>
+    <tr>
+      <th scope="row">map</th>
+      <td>A set of values, each identified by a unique string key</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>
+    Positions, sequence numbers, sizes and counts are integers. An implementation MUST NOT let such a value wrap around or
+    silently replace it with the largest value it can store.
+</p>
+
+<p>
+    Unless its definition states otherwise, the name of an enumeration value is written in lower case, with underscores
+    between words. When a definition allows an enumeration to gain values, a receiver MUST treat a value that it does not
+    recognize as unknown and MUST NOT interpret it as one of the values it does recognize.
+</p>
+
+<h3 id="data-model-encodings">Encodings</h3>
+
+<p>
+    The encoding of a value depends on where the value is used, as listed in the following table. A sender MUST use the
+    encoding that the table assigns.
+</p>
+
+<table class="data">
+  <caption>Encodings by use</caption>
+  <thead>
+    <tr>
+      <th scope="col">Use</th>
+      <th scope="col">Encoding</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th scope="row">Outside an [=envelope=], over HTTP</th>
+      <td>JSON [[!RFC8259]]</td>
+    </tr>
+    <tr>
+      <th scope="row">Outside an [=envelope=], over TCP or WebSocket</th>
+      <td>MessagePack [[!MSGPACK]]</td>
+    </tr>
+    <tr>
+      <th scope="row">Inside an [=envelope=], over any transport</th>
+      <td>Cap'n Proto [[!CAPNPROTO]], in its packed form</td>
+    </tr>
+    <tr>
+      <th scope="row">Inside a [=sealed value=] that one party hands to another through a [=server=]</th>
+      <td>Cap'n Proto, in its packed form</td>
+    </tr>
+    <tr>
+      <th scope="row">Inside a [=sealed value=] that only the clients of one [=account=], or of one [=space=], read</th>
+      <td>MessagePack</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>
+    Values outside an envelope are those that travel before a [=session=] exists or independently of one, such as the
+    first messages of a [=handshake=] and errors reported by a transport.
+</p>
+
+<figure id="figure-encodings">
+  <img src="images/encodings_figure.png" width="1058" height="595" style="max-width: 100%; height: auto"
+      alt="A client and a server joined by two lanes. Outside an envelope, HTTP uses JSON, and TCP and WebSocket use MessagePack. Inside an envelope, where the content is encrypted, HTTP, TCP and WebSocket all use packed Cap'n Proto.">
+  <figcaption>The encoding depends on the envelope first and on the transport second</figcaption>
+</figure>
+
+<h4 id="data-model-encodings-maps">JSON and MessagePack</h4>
+
+<p>
+    In JSON and MessagePack, a structure is encoded as a map. Its keys are the names of the fields, written in lower case
+    with underscores between words. The following requirements apply:
+</p>
+
+<ul>
+  <li>A sender MUST leave out an optional field that has no value.</li>
+  <li>A sender MUST encode bytes as the <code>bin</code> format family in MessagePack and as a base64url string
+      [[!RFC4648]] without padding in JSON.</li>
+  <li>A sender MUST encode a UUID as a string, in the text form defined by [[!RFC9562]].</li>
+</ul>
+
+<p>A receiver MUST reject an encoded value as a whole if any of the following is true:</p>
+
+<ul>
+  <li>a map contains the same key twice, or a key that is not a string;</li>
+  <li>a number is not an integer, or is outside the range of the integer type;</li>
+  <li>maps and lists are nested more than 32 levels deep;</li>
+  <li>it uses a MessagePack extension type;</li>
+  <li>it is incomplete, or is followed by further bytes.</li>
+</ul>
+
+<h4 id="data-model-encodings-capnproto">Cap'n Proto</h4>
+
+<p>
+    Cap'n Proto values are described by schemas. A schema writes the name of a field in camel case, so the field
+    <code>message_uuid</code> of this specification is <code>messageUuid</code> in a schema.
+</p>
+
+<p class="issue">
+    The Cap'n Proto schemas are maintained outside this document. A stable, versioned reference to them has to be added
+    here before this section can be implemented from this specification alone.
+</p>
+
+<p>Before it reads a Cap'n Proto message, a receiver MUST reject the message if any of the following is true:</p>
+
+<ul>
+  <li>its unpacked size exceeds the limit that applies where the message is used;</li>
+  <li>its segment table lists more than 512 segments, or does not account for exactly the bytes of the message.</li>
+</ul>
+
+<p>
+    While it reads the message, a receiver MUST stop and reject it if pointers are nested more than 32 levels deep, or if
+    the total amount of data traversed exceeds four times the size of the message.
+</p>
+
+<p class="note">
+    Note: Pointers in a Cap'n Proto message can refer to the same data repeatedly, so a small message can describe a very
+    large amount of data. The traversal limit bounds the work that such a message can cause.
+</p>
+
+<h3 id="data-model-identifiers">Identifiers and Timestamps</h3>
+
+<p>
+    Objects such as messages, posts and files are identified by UUIDs [[!RFC9562]]. An implementation that creates an
+    identifier MUST use one of the following versions:
+</p>
+
+<ul>
+  <li>UUID version 7, for an identifier that is generated for a new object.</li>
+  <li>UUID version 8, for an identifier that is derived from a hash. Its value is the first 16 bytes of the hash, in which
+      the version and variant bits are then set as [[!RFC9562]] requires.</li>
+</ul>
+
+<p>
+    The name of a field that holds a UUID ends in <code>uuid</code>. Hashes, message authentication codes and nonces
+    are not UUIDs, and have the type bytes.
+</p>
+
+<p>
+    A timestamp is the number of milliseconds since 1970-01-01T00:00:00Z, not counting leap seconds. The expiry of a
+    [=host key=] is the only exception. It is given in seconds, and the value <code>0</code> means that the key does not
+    expire.
+</p>
+
+<h3 id="data-model-labels">Labels</h3>
+
+<p>
+    A <dfn export>label</dfn> is a string that names something for people to read, such as a display name, the title of a
+    [=space=] or the name of a file. A sender MUST NOT send a label that breaks any of these rules:
+</p>
+
+<ul>
+  <li>It contains at least one character that is not white space.</li>
+  <li>It is no longer than the limit that applies to it. The length of a label is counted in UTF-16 code units.</li>
+  <li>It contains no control characters.</li>
+  <li>It contains none of the bidirectional control characters U+061C, U+200E, U+200F, U+202A to U+202E, and U+2066 to
+      U+2069.</li>
+</ul>
+
+<p>
+    Descriptions, rules and biographies follow the same rules, except that they can contain line breaks. Joining
+    characters, which some scripts and emoji depend on, are allowed.
+</p>
+
+<p>
+    A label does not identify an [=account=]. Labels are not unique, and characters of different scripts can look the
+    same. A client MUST show the [=address=] of an account together with its label wherever the user makes a decision about
+    that account, such as accepting an invitation or assigning a role.
+</p>
+
+<h3 id="data-model-addresses">Addresses</h3>
+
+<p>
+    An [=address=] consists of a name and a [=domain=], separated by <code>@</code>. The address of a [=space=] starts
+    with a character that identifies the kind of space.
+</p>
+
+<table class="data">
+  <caption>Address forms</caption>
+  <thead>
+    <tr>
+      <th scope="col">Form</th>
+      <th scope="col">Identifies</th>
+      <th scope="col">Example</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th scope="row"><code>name@domain</code></th>
+      <td>An [=account=]</td>
+      <td><code>alice@example.com</code></td>
+    </tr>
+    <tr>
+      <th scope="row"><code>!name@domain</code></th>
+      <td>A [=board=]</td>
+      <td><code>!gardening@example.org</code></td>
+    </tr>
+    <tr>
+      <th scope="row"><code>#name@domain</code></th>
+      <td>A [=group chat=]</td>
+      <td><code>#lounge@example.org</code></td>
+    </tr>
+  </tbody>
+</table>
+
+<figure id="figure-address-anatomy">
+  <img src="images/address_anatomy_figure.png" width="1058" height="595" style="max-width: 100%; height: auto"
+      alt="Three addresses: alice@coffee.com, !funny@coffee.com and #lounge@coffee.com. The part before the at sign is marked as the name and the part after it as the domain. The leading exclamation mark and number sign are marked as the kind of space.">
+  <figcaption>The parts of an address</figcaption>
+</figure>
+
+<h4 id="data-model-addresses-syntax">Syntax</h4>
+
+<p>An address matches one of the first three rules of the following grammar:</p>
+
+<pre>
+account-address = name "@" domain
+board-address   = "!" space-name "@" domain
+chat-address    = "#" space-name "@" domain
+
+space-name      = name / private-name
+name            = alphanum [ *30name-char name-end ]
+name-char       = alphanum / "." / "_" / "-"
+name-end        = alphanum / "_"
+private-name    = 64hex-digit
+
+domain          = domain-label 1*( "." domain-label )
+domain-label    = alphanum [ *61( alphanum / "-" ) alphanum ]
+
+alphanum        = %x61-7A / DIGIT    ; a to z, 0 to 9
+hex-digit       = %x61-66 / DIGIT    ; a to f, 0 to 9
+</pre>
+
+<p>Two further constraints apply that the grammar does not express:</p>
+
+<ul>
+  <li>A name MUST NOT contain two consecutive periods.</li>
+  <li>A domain MUST NOT be longer than 253 characters.</li>
+</ul>
+
+<p>
+    The <code>private-name</code> form is the name of a [=private=] space, and a private space MUST NOT have a name of any
+    other form. An implementation MUST reject an address that does not satisfy the grammar and these constraints after it
+    has been normalized.
+</p>
+
+<h4 id="data-model-addresses-normalization">Normalization and Comparison</h4>
+
+<p>
+    Addresses are not case-sensitive. The grammar describes their normalized form, in which every letter is in lower case.
+    An implementation MUST convert the letters <code>A</code> to <code>Z</code> in an address to lower case before it
+    validates, compares, stores, signs or sends the address. Two addresses are the same if their normalized forms are
+    identical.
+</p>
+
+<p>
+    A domain that contains characters outside ASCII is represented by its A-labels [[!RFC5890]]. A client MUST convert
+    such a domain to A-labels, as specified in [[!RFC5891]], before it uses an address that a user has entered. A client
+    MUST NOT display a domain label in its original script unless both of the following are true:
+</p>
+
+<ul>
+  <li>the displayed form converts back to the same A-label;</li>
+  <li>all of its characters belong to one script, or to a combination of scripts that a single language normally uses.</li>
+</ul>
+
+<p>In every other case, the client displays the A-label.</p>
+
+<h4 id="data-model-addresses-names">Allocation of Names</h4>
+
+<p>
+    On each server, accounts, [=public=] boards and public group chats share one set of names. A server MUST NOT assign a
+    name to one of them while another holds it. A personal board is the one exception: it has the name of the account that
+    owns it.
+</p>
+
+<p>A server MUST refuse to register an account whose name is one of the following:</p>
+
+<ul>
+  <li><code>host</code>, which a server uses as its own name when it acts in the client role;</li>
+  <li><code>abuse</code>, <code>admin</code>, <code>anonymous</code>, <code>guest</code>, <code>postmaster</code>,
+      <code>root</code>, <code>support</code> or <code>system</code>;</li>
+  <li>a name that ends in <code>bot</code>, unless the account is a [=bot=].</li>
+</ul>
+
+<p>
+    The name of a bot MUST end in <code>bot</code>. A bot can therefore be recognized from its address alone.
+</p>
+
+<div class="example" id="example-addresses">
+  <p>
+      <code>News.Desk@Example.com</code> is valid input. Its normalized form is <code>news.desk@example.com</code>.
+      The following are not valid account addresses:
+  </p>
+  <ul>
+    <li><code>.alice@example.com</code>, because the name starts with a period;</li>
+    <li><code>alice..b@example.com</code>, because the name contains two consecutive periods;</li>
+    <li><code>alice-@example.com</code>, because the name ends with a hyphen;</li>
+    <li><code>alice@localhost</code>, because the domain has only one label.</li>
+  </ul>
+</div>
+
+<h3 id="data-model-typed-keys">Typed Keys</h3>
+
+<p>
+    A <dfn export>typed key</dfn> is a public key together with the name of the algorithm it belongs to. Public keys are
+    always exchanged as typed keys, so a receiver never has to infer the algorithm from the key itself.
+</p>
+
+<p>
+    Inside an [=envelope=], a typed key is a structure that holds the name of the algorithm and the bytes of the key. Where
+    a typed key is written as text, it consists of the name of the algorithm, a colon, and the bytes of the key in
+    base64url [[!RFC4648]] without padding:
+</p>
+
+<pre>
+typed-key      = algorithm-name ":" 1*base64url-char
+algorithm-name = 1*( alphanum / "-" )
+base64url-char = %x41-5A / %x61-7A / DIGIT / "-" / "_"
+</pre>
+
+<p class="issue">
+    The form of a typed key in JSON and MessagePack has to be confirmed: either the text form above, or a map that holds
+    the name of the algorithm and the bytes of the key.
+</p>
+
+<p>
+    A receiver MUST reject a typed key if its algorithm is not the one required where the key is used, or if the length of
+    the key is not the length that the algorithm defines. The receiver MUST make both checks before it uses the key in any
+    cryptographic operation.
+</p>
+
+<h3 id="data-model-canonical-bytes">Canonical Byte Layout</h3>
+
+<p>
+    The same value can be encoded in more than one way in JSON, MessagePack or Cap'n Proto. Signatures, hashes and message
+    authentication codes need a single representation, so they are computed over a separate
+    <dfn export>canonical byte layout</dfn>. An implementation MUST NOT compute them over the encoded form of a structure,
+    except for content that is [hashed as received](#data-model-content-hashing).
+</p>
+
+<h4 id="data-model-canonical-functions">Layout Functions</h4>
+
+<p>
+    A canonical byte layout is built with the functions in the following table. The length of <code>x</code> in bytes is
+    written <code>len(x)</code>. All integers are in big-endian byte order.
+</p>
+
+<table class="data">
+  <caption>Layout functions</caption>
+  <thead>
+    <tr>
+      <th scope="col">Function</th>
+      <th scope="col">Result</th>
+      <th scope="col">Used for</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <th scope="row"><code>lp(x)</code></th>
+      <td><code>len(x)</code> as an unsigned 32-bit integer, followed by <code>x</code></td>
+      <td>Bytes</td>
+    </tr>
+    <tr>
+      <th scope="row"><code>str(s)</code></th>
+      <td><code>lp</code> of the UTF-8 encoding of <code>s</code></td>
+      <td>Strings, and enumeration values by name</td>
+    </tr>
+    <tr>
+      <th scope="row"><code>int(v)</code></th>
+      <td><code>lp</code> of <code>v</code> as a signed 64-bit integer in two's complement</td>
+      <td>Integers and timestamps</td>
+    </tr>
+    <tr>
+      <th scope="row"><code>bool(b)</code></th>
+      <td><code>int(1)</code> if <code>b</code> is true, otherwise <code>int(0)</code></td>
+      <td>Booleans</td>
+    </tr>
+    <tr>
+      <th scope="row"><code>uuid(u)</code></th>
+      <td><code>lp</code> of the 16 bytes of <code>u</code></td>
+      <td>UUIDs</td>
+    </tr>
+    <tr>
+      <th scope="row"><code>key(k)</code></th>
+      <td><code>str</code> of the algorithm name of <code>k</code>, followed by <code>lp</code> of the bytes of the key</td>
+      <td>[=Typed keys=]</td>
+    </tr>
+    <tr>
+      <th scope="row"><code>opt(x)</code></th>
+      <td><code>bool(true)</code> followed by the layout of <code>x</code> if <code>x</code> has a value, otherwise
+          <code>bool(false)</code></td>
+      <td>Optional values</td>
+    </tr>
+  </tbody>
+</table>
+
+<p>
+    A list is written as <code>int</code> of the number of its items, followed by the layout of each item in order.
+</p>
+
+<p>
+    Where a layout applies <code>str</code>, <code>uuid</code> or <code>key</code> directly to a value that is absent,
+    without <code>opt</code>, the absent value is written as follows: a string as <code>str("")</code>, a UUID as
+    <code>lp</code> of zero bytes, and a typed key as <code>str("")</code> followed by <code>lp</code> of zero bytes.
+</p>
+
+<div class="example" id="example-layout-functions">
+  <p>The following results are written in hexadecimal:</p>
+  <table class="data">
+    <thead>
+      <tr>
+        <th scope="col">Input</th>
+        <th scope="col">Result</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><code>str("SB")</code></td>
+        <td><code>000000025342</code></td>
+      </tr>
+      <tr>
+        <td><code>str("")</code></td>
+        <td><code>00000000</code></td>
+      </tr>
+      <tr>
+        <td><code>int(1)</code></td>
+        <td><code>000000080000000000000001</code></td>
+      </tr>
+      <tr>
+        <td><code>int(-1)</code></td>
+        <td><code>00000008ffffffffffffffff</code></td>
+      </tr>
+      <tr>
+        <td><code>uuid(00010203-0405-0607-0809-0a0b0c0d0e0f)</code></td>
+        <td><code>00000010000102030405060708090a0b0c0d0e0f</code></td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<h4 id="data-model-domain-separation">Domain Separation</h4>
+
+<p>
+    Every layout that is signed or authenticated MUST begin with <code>str</code> of a <dfn export>domain separation
+    label</dfn>: the characters <code>SB</code>, a space, and the purpose of the layout. The label is stated where the
+    layout is defined. It ensures that a signature made for one purpose cannot be presented as a signature made for
+    another.
+</p>
+
+<p class="note">
+    Note: The word "domain" in this term refers to a domain of use. It is not related to the [=domain=] of a server.
+</p>
+
+<figure id="figure-canonical-bytes">
+  <img src="images/canonical_bytes_figure.png" width="1058" height="595" style="max-width: 100%; height: auto"
+      alt="Two rows. The first shows str(&quot;SB&quot;) as the bytes 00 00 00 02, marked as the 4-byte length, followed by 53 42, marked as the content. The second shows a complete layout as three adjoining parts, each with a length and a content: str(&quot;SB example&quot;), marked as the domain separation label, then uuid(...) and int(...), marked as the fields in the order the layout defines. An arrow leads from the complete layout to a box marked sign.">
+  <figcaption>A length-prefixed string, and a complete layout made of length-prefixed parts</figcaption>
+</figure>
+
+<h4 id="data-model-content-hashing">Content Hashed as Received</h4>
+
+<p>
+    Some signed structures, such as chat messages and board posts, carry content that can gain fields in later versions
+    of the protocol. The signature of such a structure covers a hash of the encoded content, not its individual fields.
+</p>
+
+<ul>
+  <li>The author MUST encode the content once, and MUST send the same bytes from which the hash was computed.</li>
+  <li>Every other party MUST compute the hash over the bytes it received. When it stores or forwards the content, it MUST
+      keep those bytes unchanged and MUST NOT encode the content again.</li>
+</ul>
+
+<p class="note">
+    Note: An implementation can therefore verify content that contains fields it does not recognize.
+</p>
