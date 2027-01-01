@@ -668,7 +668,10 @@ Default Ref Status: current
 <ul>
   <li>a map contains the same key twice, or a key that is not a string;</li>
   <li>a number is not an integer, or is outside the range of the integer type;</li>
+  <li>a string is not valid UTF-8;</li>
+  <li>a base64url string that represents bytes contains padding, or has unused trailing bits that are not zero;</li>
   <li>maps and lists are nested more than 32 levels deep;</li>
+  <li>it contains more than 262,144 values, where maps and lists count as values and the keys of maps do not;</li>
   <li>it uses a MessagePack extension type;</li>
   <li>it is incomplete, or is followed by further bytes.</li>
 </ul>
@@ -677,13 +680,24 @@ Default Ref Status: current
 
 <p>
     Cap'n Proto values are described by schemas. A schema writes the name of a field in camel case, so the field
-    <code>message_uuid</code> of this specification is <code>messageUuid</code> in a schema.
+    <code>message_uuid</code> of this specification is <code>messageUuid</code> in a schema. The schemas are maintained in the
+    <a href="https://github.com/nosial/Socialbox-CapnProto">Socialbox-CapnProto</a> repository.
 </p>
 
 <p class="issue">
-    The Cap'n Proto schemas are maintained outside this document. A stable, versioned reference to them has to be added
-    here before this section can be implemented from this specification alone.
+    The schema repository does not have a tagged version yet. This section has to refer to a fixed version of the schemas
+    before it can be implemented from this specification alone.
 </p>
+
+<p>The schemas represent absent and unknown values as follows:</p>
+
+<ul>
+  <li>An optional number or enumeration has a boolean field beside it that states whether it has a value. The name of that
+      field starts with <code>has</code>: the field <code>limit</code> is accompanied by <code>hasLimit</code>.</li>
+  <li>An absent string, byte sequence, list or structure is a null pointer.</li>
+  <li>An absent item in a list of structures is a structure in which no field is set.</li>
+  <li>An enumeration that can gain values has the value <code>unknown</code> at ordinal 0.</li>
+</ul>
 
 <p>Before it reads a Cap'n Proto message, a receiver MUST reject the message if any of the following is true:</p>
 
@@ -694,7 +708,8 @@ Default Ref Status: current
 
 <p>
     While it reads the message, a receiver MUST stop and reject it if pointers are nested more than 32 levels deep, or if
-    the total amount of data traversed exceeds four times the size of the message.
+    the total amount of data traversed exceeds four times the unpacked size of the message or 512 bytes, whichever is
+    greater.
 </p>
 
 <p class="note">
